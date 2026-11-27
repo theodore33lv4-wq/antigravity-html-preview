@@ -1,0 +1,21 @@
+{
+  "name": "html-preview",
+  "displayName": "HTML Preview",
+  "version": "1.0.0",
+  "description": "Click any .html/.htm link to render it directly in the side panel via MCP App file viewer (with Preview/Source/Split toggle), plus a full multi-file Sidecar live-reload previewer.",
+  "author": {
+    "name": "theodore33lv4-wq",
+    "url": "https://github.com/theodore33lv4-wq"
+  },
+  "homepage": "https://github.com/theodore33lv4-wq/antigravity-html-preview",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/theodore33lv4-wq/antigravity-html-preview"
+  },
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "在侧边栏打开 HTML Preview 预览本地网页",
+    "创建一个简单的 HTML 演示页面并在侧边栏预览",
+    "帮我检查当前工作区里有哪些可预览的 HTML 文件"
+  ]
+}

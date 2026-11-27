@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTML Preview</title>
+  <script src="/preload.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <!-- Primary browser toolbar -->
+    <header class="toolbar">
+      <div class="toolbar-row primary-row">
+        <button id="btn-drawer" type="button" class="icon-btn" title="文件列表 / 浏览本地文件" aria-label="文件列表" aria-expanded="false">
+          <svg class="icon" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <path d="M2.5 4h11M2.5 8h11M2.5 12h11"/>
+          </svg>
+        </button>
+
+        <button id="btn-refresh" type="button" class="icon-btn" title="刷新页面 (Ctrl+R)" aria-label="刷新页面">
+          <svg class="icon" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <path d="M13 8a5 5 0 1 1-1.4-3.48M13 2.75v2.75h-2.75"/>
+          </svg>
+        </button>
+
+        <form id="path-form" class="path-form" autocomplete="off">
+          <input
+            id="path-input"
+            class="path-input"
+            type="text"
+            placeholder="输入或粘贴本地 .html 文件路径，回车打开…"
+            aria-label="HTML 文件路径"
+            spellcheck="false"
+          >
+          <button id="btn-go" type="submit" class="go-btn" title="打开路径">打开</button>
+        </form>
+
+        <button id="btn-live" type="button" class="pill-btn on" title="监听文件保存并自动刷新" aria-pressed="true">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>Live</span>
+        </button>
+
+        <button id="btn-source" type="button" class="icon-btn" title="在侧边栏查看源码" aria-label="查看源码" disabled>
+          <svg class="icon" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5M9 3.5 7 12.5"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Secondary viewport & status bar -->
+      <div class="toolbar-row secondary-row">
+        <div class="segmented" role="group" aria-label="视口尺寸">
+          <button type="button" class="vp-btn on" data-vp="fit" aria-pressed="true">适应</button>
+          <button type="button" class="vp-btn" data-vp="390" aria-pressed="false">手机 390</button>
+          <button type="button" class="vp-btn" data-vp="768" aria-pressed="false">平板 768</button>
+          <button type="button" class="vp-btn" data-vp="1280" aria-pressed="false">桌面 1280</button>
+        </div>
+
+        <label id="scale-wrap" class="check-label hidden" title="当设定视口宽于侧边栏时等比缩放以完整显示">
+          <input id="chk-scale" type="checkbox" checked>
+          <span>自适应缩放</span>
+        </label>
+
+        <span class="spacer"></span>
+
+        <span id="status-text" class="status-text" role="status">就绪</span>
+      </div>
+    </header>
+
+    <!-- Main body: optional collapsible file drawer + preview stage -->
+    <div class="workspace">
+      <aside id="drawer" class="drawer hidden" aria-label="HTML 文件面板">
+        <div class="drawer-tabs" role="tablist">
+          <button type="button" role="tab" class="dtab on" data-dtab="workspace" aria-selected="true">工作区</button>
+          <button type="button" role="tab" class="dtab" data-dtab="browse" aria-selected="false">浏览磁盘</button>
+          <button type="button" role="tab" class="dtab" data-dtab="recent" aria-selected="false">最近打开</button>
+          <span class="spacer"></span>
+          <button id="btn-rescan" type="button" class="icon-btn sm" title="重新扫描工作区" aria-label="重新扫描">
+            <svg class="icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+              <path d="M13 8a5 5 0 1 1-1.4-3.48M13 2.75v2.75h-2.75"/>
+            </svg>
+          </button>
+          <button id="btn-drawer-close" type="button" class="icon-btn sm" title="收起面板" aria-label="收起">
+            <svg class="icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+              <path d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Workspace tab -->
+        <div id="dpanel-workspace" class="dpanel active">
+          <div class="dsearch-wrap">
+            <input id="ws-filter" class="dsearch" type="search" placeholder="筛选工作区 HTML 文件…" autocomplete="off">
+          </div>
+          <div id="ws-list" class="file-list"></div>
+        </div>
+
+        <!-- Disk Browser tab -->
+        <div id="dpanel-browse" class="dpanel">
+          <div id="browse-quick" class="quick-chips"></div>
+          <div class="browse-bar">
+            <button id="btn-browse-up" type="button" class="icon-btn sm" title="上一级目录" aria-label="上一级">
+              <svg class="icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+                <path d="M8 12.5V3.5M4.5 7 8 3.5 11.5 7"/>
+              </svg>
+            </button>
+            <span id="browse-cwd" class="browse-cwd" title=""></span>
+          </div>
+          <div id="browse-list" class="file-list"></div>
+        </div>
+
+        <!-- Recent tab -->
+        <div id="dpanel-recent" class="dpanel">
+          <div id="recent-list" class="file-list"></div>
+        </div>
+
+        <div class="drawer-footer">
+          <label class="drop-btn" title="快速单文件本地预览（支持拖拽任意 HTML 到此处）">
+            <input id="local-file-input" type="file" accept=".html,.htm,text/html" hidden>
+            <span>选择单文件快速预览…</span>
+          </label>
+        </div>
+      </aside>
+
+      <!-- Preview stage -->
+      <main id="stage" class="stage">
+        <div id="error-banner" class="error-banner hidden" role="alert">
+          <span id="error-text"></span>
+          <button id="error-close" type="button" class="icon-btn sm" aria-label="关闭提示">×</button>
+        </div>
+
+        <!-- Empty welcome screen -->
+        <section id="empty-state" class="empty-state">
+          <div class="empty-card">
+            <div class="empty-badge" aria-hidden="true">&lt;/&gt;</div>
+            <h1 class="empty-title">HTML 实时预览</h1>
+            <p class="empty-desc">
+              在侧边栏以完整浏览器方式渲染本地 HTML 页面，支持相对路径的 CSS / JS / 图片，以及文件保存自动刷新。
+            </p>
+            <div class="empty-actions">
+              <button id="btn-empty-browse" type="button" class="primary-btn">浏览本地文件夹</button>
+              <label class="ghost-btn">
+                <input id="empty-file-input" type="file" accept=".html,.htm,text/html" hidden>
+                <span>打开单个 HTML</span>
+              </label>
+            </div>
+            <div id="empty-quick-section" class="empty-list-wrap hidden">
+              <div class="empty-list-title" id="empty-list-title">快速打开</div>
+              <div id="empty-quick-list" class="empty-quick-list"></div>
+            </div>
+            <p class="empty-tip">提示：也可以直接把本地文件路径粘贴到顶部地址栏回车，或拖拽 `.html` 文件到当前窗口。</p>
+          </div>
+        </section>
+
+        <!-- Rendered HTML iframe container -->
+        <div id="frame-shell" class="frame-shell hidden">
+          <div id="frame-wrap" class="frame-wrap">
+            <iframe
+              id="preview-frame"
+              class="preview-frame"
+              title="HTML Preview"
+            ></iframe>
+          </div>
+        </div>
+
+        <!-- Drag & drop overlay -->
+        <div id="drop-overlay" class="drop-overlay hidden" aria-hidden="true">
+          <div class="drop-overlay-box">松开以预览该 HTML 文件</div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

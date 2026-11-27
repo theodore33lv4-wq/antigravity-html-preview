@@ -1,0 +1,6 @@
+{
+  "name": "html_preview",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Antigravity sidecar UI for live previewing local HTML files"
+}
